@@ -1,10 +1,10 @@
-# ignore ALL .log files
+# ignore .log files
 *.log
 
-# ignore ALL files in ANY directory named temp
+# ignore files in ANY directory named temp
 temp/
 
-# ignore ALL MATLAB Drive files
+# ignore MATLAB Drive files
 .MATLABDriveTag*
 
 # ignore all .txt files with "input" in their name
