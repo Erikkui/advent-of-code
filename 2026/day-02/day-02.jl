@@ -29,7 +29,7 @@ function distance_traveled( program, color_dist_map, initial_position )
     current_pos = initial_position
     distance = 0
 
-    # Check the distance from current position to next position
+    # Check the distance from current position to next position, then add to total.
     # next+1 since Julia indexing starts from 1, whereas colors start from 0 (ie. red = 0)
     for next in program
         distance_next = color_dist_map[ current_pos ][ next+1 ]
@@ -49,7 +49,6 @@ function silver()
     distance = distance_traveled( program, color_dist_map, 0 )
 
     println( distance )
-
 end
 
 silver()
@@ -79,7 +78,6 @@ function gold()
     distance = distance_traveled( program_new, color_dist_map, 0 )
 
     println( distance )
-
 end
 
 gold()
