@@ -44,8 +44,6 @@ function get_dists( coords, connections_needed=size(coords, 1)^2 )
     dists_flat[ setdiff( 1:length(dists_flat), sort_inds ) ] .= 0
     dists = reshape( dists_flat, n_coords, n_coords )
 
-
-
     return dists, sort_inds, max_dist_ind
 end
 
@@ -53,53 +51,10 @@ function find_circuits( dists, sort_inds )
     n_coords = size( dists, 1 )
     circuits = Vector{ Vector{Int} }( undef, n_coords )
 
-    # Make circuit of each row of the distance matrix
-    for (ii, row) in enumerate( eachrow( dists ) )
-        circuit_temp = Int[]
-        push!( circuit_temp, ii )
-        connections_ii = findall( x -> x > 0, row )
 
-        append!( circuit_temp, connections_ii )
-        circuits[ii] = circuit_temp
-    end
-
-    # Join circuits which share nodes
-    old_length = length( circuits )
-    update_circuit_ind = 1
-    last_combined = Int[]
-    while true
-        base_circuit = circuits[ update_circuit_ind ]
-
-        to_check = circuits[ update_circuit_ind+1:end ]
-
-        to_remove = Int[]
-        for (to_remove_ind, circuit) in enumerate( to_check )
-            # Combine circuits which are connected, into one vector
-            shared_nodes = intersect( base_circuit, circuit)
-            if !isempty( shared_nodes )
-                base_circuit = union( base_circuit, circuit )
-                append!( to_remove, update_circuit_ind+to_remove_ind )
-                append!( last_combined, shared_nodes)
-            end
-        end
-
-        # Remove circuits which were appended
-        deleteat!( circuits, to_remove )
-
-        # Put updated circuit as first element of the vector of circuits
-        circuits[ update_circuit_ind ] = base_circuit
-
-        update_circuit_ind += 1
-        new_length = length( circuits )
-        # Start from the beginning, until the length does not change anymore
-        if update_circuit_ind > length( circuits )
-            update_circuit_ind = 1
-            if new_length == old_length
-                break
-            end
-            old_length = new_length
-        end
-
+    for ind in sort_inds
+        col = div( ind, n_coords ) + 1
+        row = rem( )
     end
 
     return circuits, last_combined
@@ -107,7 +62,7 @@ end
 
 
 function silver()
-    path = "2025/day-08/test_input.txt"
+    path = "2025/day-08/input.txt"
     rawdata = read_txt( path )
     coords = parse_input( rawdata )
 
@@ -127,7 +82,7 @@ function silver()
 
 end
 
-# silver()
+silver()
 
 
 
@@ -143,4 +98,4 @@ function gold()
     println( max_dist_ind )
 end
 
-gold()
+# gold()
