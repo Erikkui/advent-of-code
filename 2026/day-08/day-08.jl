@@ -84,12 +84,13 @@ function find_password( seed, req_oper, pwd_start, pwdlen )
         seedlen_temp = length( seed_next )
         seed_prev = seed_next
 
-        println( seedlen_temp, "    ", 2*req_oper + 1 )
+        # println( seedlen_temp, "    ", 2*req_oper + 1 )
     end
 
-    pwd_start_in_block = pwd_start - sum( 1:req_oper ) + seedlen_original + 1
-    pwd_end_in_block = pwd_start - sum(1:req_oper) + seedlen_original + 1 + pwdlen - 1
+    pwd_start_in_block = pwd_start - sum( 1:req_oper ) + seedlen_original + 1+1
+    pwd_end_in_block = pwd_start - sum(1:req_oper) + seedlen_original + 1 + pwdlen
 
+    println( seed_next)
     password = new_block[ pwd_start_in_block:pwd_end_in_block ]
     return password
 end
@@ -102,14 +103,13 @@ function gold()
     seed, start, pwdlen = parse_input(rawdata)
 
     start_actual = start + 100000000000000
-    req_len = start_actual + pwdlen
+    req_len = start_actual + pwdlen - 1
     seed_len = length( seed )
 
     # Quadratic equation solve for required number of operations
-    req_oper = ( -1 + sqrt( 1 + 4*( req_len - seed_len ) ) ) / 2
+    req_oper = ( -1 + sqrt( 1 + 8*( req_len - seed_len ) ) ) / 2
     req_oper = ceil( Int, req_oper )
-    println( req_oper)
-    sleep(5)
+    println( seed_len, "   ",req_len, "   ", req_oper )
 
     tt = time()
     password = find_password( seed, req_oper, start_actual, pwdlen )

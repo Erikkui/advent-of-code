@@ -7,7 +7,7 @@ end
 
 function parse_input(rawdata)
     rawdata = rawdata[1]
-    rawdata = split( rawdata, " " )
+    rawdata = string.(split( rawdata, " " ))
     buttons = [ strip( button, ['[', ']'] ) for button in rawdata ]
     return buttons
 end
@@ -21,6 +21,7 @@ function display2num( display, pointer )
         display_number == 0
     else
         display = display[ 1:pointer-1 ] |> join
+        println( "ADASD: ", display)
         display_number = parse( Int, display )
     end
     return display_number
@@ -31,24 +32,19 @@ function num2display( num )
     num_len = length( num_str )
     pointer = num_len + 1
     display = num_str * DISPLAY_BASE[ pointer:end ]
-    display = split( display, "" )
+    display = string.(split( display, "" ))
     return display, pointer
 end
 
-reset_display() = split( DISPLAY_BASE, "" )
+reset_display() = string.(split( DISPLAY_BASE, "" ))
 
 function replace_display_numbers( display, pointer, A, B )
-    A_inds = findall( A, .*(display...) )
-    display_new = ""
-    for ii in 1:pointer-1
-        if ii in A_inds
-            display_new = join( display_new, B )
-        else
-            display_new = join( display_new * display[ii] )
-        end
+    A_inds = findall( A, join(display) )
+    println( "A_inds: ", A_inds )
+    for ii in A_inds
+        display[ii] = string(B)
     end
-    display_new = display_new * DISPLAY_BASE[ pointer:end ]
-    return split( display_new, "" )
+    return display
 end
 
 function display_to_oct( display, pointer )
@@ -56,7 +52,7 @@ function display_to_oct( display, pointer )
 
     digits_oct = digits( num, base=8 ) |> reverse
     digits_oct = string.( digits_oct... )
-    digits_oct = split( digits_oct, "" )
+    digits_oct = string.(split( digits_oct, "" ))
 
     pointer = length( digits_oct ) + 1
     display =  vcat( digits_oct, display[ pointer:end] )
@@ -73,20 +69,26 @@ function press_buttons( buttons, numbers, previous_numbers = nothing )
     displayfun = reset_display()
     ii = 1
 
+    println(buttons)
+    sleep(5)
+
     prev_len = isnothing( previous_numbers ) ? 1 : length( previous_numbers )
     for ii in 1:prev_len
-
-        for button in buttons
+        next_number = true
+        for (button_ind, button) in enumerate(buttons)
 
             if isnothing( previous_numbers)
                 display = reset_display()
                 pointer = 1
-            else
+            elseif next_number
                 println("prelen ", previous_numbers)
-                if ii < length( previous_numbers )
-                    display = num2display( previous_numbers[ii] )
-                    pointer = length( string(previous_numbers[ii]) ) + 1
+                if ii <= length( previous_numbers )
+                    display, pointer = num2display( previous_numbers[ii] )
+                    if display[1] == "0"
+                        pointer = 1
+                    end
                     ii += 1
+                    next_number = false
                 end
             end
 
@@ -97,12 +99,13 @@ function press_buttons( buttons, numbers, previous_numbers = nothing )
                 if pointer == 1
                     display = [ button, display[ 2:end ] ]
                 else
-                    display = display[1:pointer-1] * button * display[ pointer+1:end ]
+                    display = vcat( display[1:pointer-1],  button, display[ pointer+1:end ] )
                 end
                 pointer += 1
 
             elseif contains( button, "*" )  # Multiplication
                 multiplier = parse( Int, button[ 2:end ] )
+                println( "muktipler: ", multiplier )
                 new_num = display2num( display, pointer ) * multiplier
                 display, pointer = num2display( new_num )
 
@@ -140,12 +143,23 @@ function press_buttons( buttons, numbers, previous_numbers = nothing )
             if !(number in new_numbers) && !(number in numbers)
                 println("Added ", number, " to ", new_numbers)
                 append!( new_numbers, number )
+                # if isnothing( previous_numbers )
+                #     display = reset_display()
+                # else
+                #     display = num2display( previous_numbers[ii] )
+                # end
+            end
+
+            # if button_ind == length(buttons)
                 if isnothing( previous_numbers )
                     display = reset_display()
+                    println("END, reseted: ",display)
                 else
-                    display = num2display( previous_numbers[ii] )
+
+                    display, pointer = num2display( previous_numbers[ii-1] )
+                    println( "END, prev: ", display)
                 end
-            end
+            # end
 
             println()
         end
@@ -155,7 +169,7 @@ function press_buttons( buttons, numbers, previous_numbers = nothing )
 end
 
 function silver()
-    datapath = "2026/day-05/test_input.txt"
+    datapath = "2026/day-05/input.txt"
 
     rawdata = read_txt(datapath)
     buttons = parse_input(rawdata)
@@ -166,19 +180,25 @@ function silver()
     new_numbers_1 = press_buttons( buttons, numbers )
     numbers = append!( numbers, new_numbers_1 )
 
+    println( "\n\n", numbers, "\n\n" )
+
     # Two presses
-    new_numbers_2 = press_buttons( buttons, numbers, new_numbers_1 )
+    new_numbers_2 = press_buttons( buttons, numbers, numbers )
     numbers = append!( numbers, new_numbers_2 )
 
+    println( "\n\n", numbers, "\n\n" )
+
     # Three presses
-    new_numbers_2 = press_buttons( buttons, numbers, new_numbers_2 )
+    new_numbers_3 = press_buttons( buttons, numbers, numbers )
     numbers = append!( numbers, new_numbers_3 )
 
 
-    println(numbers)
+    println(sort(numbers))
     println( "Sum of distinct numbers: ", sum(numbers) )
 
 end
+
+# 16690 too low
 
 silver()
 
