@@ -5,21 +5,71 @@ function read_txt(path)
     end
 end
 
-function parse_input(rawdata)
+const TRACE2NUM = Dict{ String, Int }(
+        "#" => -10,
+        "." => 0,
+        "|" => 1,
+        "-" => 2,
+        "F" => 5,
+        "7" => 7,
+        "L" => 11,
+        "J" => 13
+        )
 
-    return
+function parse_input(rawdata)
+    rows = length( rawdata )
+    cols = length( rawdata[1] )
+    board = zeros(Int, rows, cols)
+    for ( row, line ) in enumerate( rawdata )
+        for ( col, trace ) in enumerate( line )
+            board[ row, col ] = TRACE2NUM[ string(trace) ]
+        end
+    end
+
+    return board
 end
 
-function task1()
+function fill_board( board )
+
+    nrows, ncols = size( board )
+
+     # Check corners first
+    if board[1, 1] == -10
+        board[1, 1] = 5
+    elseif board[1, ncols] == -10
+        board[1, ncols] = 7
+    elseif board[nrows, 1] == -10
+        board[nrows, 1] = 11
+    elseif board[nrows, ncols] == -10
+        board[nrows, ncols] = 13
+    end
+
+    # Loop over existing known traces, and check their neighboring positions
+    trace_inds = findall( ispositive, board )
+
+    for ind in trace_inds
+
+    end
+
+end
+
+function silver()
     datapath = "2026/day-09/test_input.txt"
 
     rawdata = read_txt(datapath)
-    _ = parse_input(rawdata)
+    board = parse_input(rawdata)
 
+    board = fill_board( board )
+
+    printing_time = "unknown"
+    # printing_time = calculate_print_time( board )
+
+    println( "Board takes $printing_time microseconds to print" )
 end
 
+silver()
 
-function task2()
+function gold()
     datapath = "2026/day-09/test_input.txt"
 
     rawdata = read_txt(datapath)
