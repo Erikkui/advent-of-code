@@ -9,3 +9,4 @@ temp/
 
 # ignore all .txt files with "input" in their name
 *input*.txt
+.vscode/settings.json
