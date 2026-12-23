@@ -31,7 +31,12 @@ function parse_input(rawdata)
             end
         end
     end
-    return graph
+
+    ids = tuple(Symbol.(keys(graph))...)
+    inds = tuple(collect(1:length(ids))...)
+    id2ind = (; zip(ids, inds)...)
+
+    return graph, id2ind
 end
 
 function find_connections(light_ids, connections)
@@ -49,9 +54,11 @@ function find_connections(light_ids, connections)
     return connections_per_light
 end
 
+# Version utilizing BFS
 function find_middlest(graph)
     # Start node as one of the corners
     graph_keys = keys(graph)
+    n_keys = length(graph_keys)
     start_ids = Int[]
     for key in graph_keys
         n_neighbors = length(graph[key])
@@ -60,13 +67,16 @@ function find_middlest(graph)
         end
     end
 
+    midways = Vector{Vector{Int}}(undef, 0)
+    nkeys_half = ceil(Int, n_keys / 2)
+    nkeys_sqrt_half = floor(Int, sqrt(n_keys) / 2)
+    midways_inds = (nkeys_half - nkeys_sqrt_half):(nkeys_half + nkeys_sqrt_half)
+
     for start_id in start_ids
         queue = [start_id]
         visited = [start_id]
         traversal_order = Int[]
-        distances = [Inf for _ in graph_keys]
 
-        breakpoint = ceil(Int, length(graph_keys) / 2)
         while ~isempty(queue)
             current_node = popfirst!(queue)
 
@@ -79,16 +89,19 @@ function find_middlest(graph)
                 end
             end
         end
-        println(traversal_order[breakpoint - 3:breakpoint])
+
+        push!(midways, traversal_order[midways_inds])
     end
-    return traversal_order[breakpoint]
+
+    middle_light_id = intersect(midways...)
+    return middle_light_id
 end
 
 function silver()
     datapath = "2026/day-06/input.txt"
 
     rawdata = read_txt(datapath)
-    graph = parse_input(rawdata)
+    graph, ind2id = parse_input(rawdata)
 
     middle_light_id = find_middlest(graph)
 
