@@ -88,6 +88,10 @@ function find_middlest(graph)
                     append!(queue, neighbor)
                 end
             end
+
+            if length(traversal_order) == nkeys_half + nkeys_sqrt_half
+                break
+            end
         end
 
         push!(midways, traversal_order[midways_inds])
