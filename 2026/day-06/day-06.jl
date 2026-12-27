@@ -39,21 +39,6 @@ function parse_input(rawdata)
     return graph, id2ind
 end
 
-function find_connections(light_ids, connections)
-    connections_per_light = zeros(Int, length(light_ids))
-    graph = Dict{Int, Vector{Int}}()
-    connections_all = vcat(connections...)
-    for (ii, id) in enumerate(light_ids)
-        connections_ii = connections[ii]
-        num_connections = length(num_connections)
-
-        num_connections += count(x -> x == id, connections_all)
-        connections_per_light[ii] = Int(num_connections)
-    end
-
-    return connections_per_light
-end
-
 # Version utilizing BFS
 function find_middlest(graph)
     # Start node as one of the corners
@@ -102,7 +87,7 @@ function find_middlest(graph)
 end
 
 function silver()
-    datapath = "2026/day-06/input.txt"
+    datapath = "2026/day-06/test_input.txt"
 
     rawdata = read_txt(datapath)
     graph, ind2id = parse_input(rawdata)
@@ -112,7 +97,7 @@ function silver()
     println("Middle light: ", middle_light_id)
 end
 
-silver()
+# silver()
 
 # Too low 1246
 
@@ -120,5 +105,11 @@ function gold()
     datapath = "2026/day-06/test_input.txt"
 
     rawdata = read_txt(datapath)
-    _ = parse_input(rawdata)
+    graph, ind2id = parse_input(rawdata)
+
+    display(graph)
+
+    display(ind2id)
 end
+
+gold()
