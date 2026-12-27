@@ -8,10 +8,32 @@ end
 function parse_input(rawdata)
     barcodes = String[]
     for line in rawdata
-        line = lstrip(line, '?')
+        # line = lstrip(line, '?')
         push!(barcodes, line)
     end
     return barcodes
+end
+
+function fill_wilds(line, pattern, blocklen)
+    wild_inds = findall('?', join(pattern))
+    wild_inds_shifted = copy(wild_inds)
+    while true
+        wild_inds_shifted = wild_inds_shifted .+ blocklen
+        if any(i -> i > length(line), wild_inds_shifted)
+            mask = wild_inds_shifted .<= length(line)
+            wild_inds = wild_inds[mask]
+            wild_inds_shifted = wild_inds_shifted[mask]
+            pattern[wild_inds] = line[wild_inds_shifted]
+            break
+        end
+
+        pattern[wild_inds] = line[wild_inds_shifted]
+        if sum(pattern .== "?") == 0
+            break
+        end
+    end
+
+    return pattern
 end
 
 function block_test(line, n_unique_letters)
@@ -19,23 +41,23 @@ function block_test(line, n_unique_letters)
     req_barcode_len = nothing
     blocklen = n_unique_letters
     break_out = false
+
     while true
         if break_out
             break
         end
 
-        pattern = @view line[1:blocklen]
+        pattern = line[1:blocklen]
 
-        # println(pattern)
-        # println()
-        # sleep(0.2)
+        pattern = fill_wilds(line, pattern, blocklen)
+
+        println("Filter:     $pattern")
 
         reps = ceil(Int, line_len / blocklen)
         pattern_aug = repeat(pattern, reps)
 
-        # println(pattern)
-        # println(pattern_aug)
-        # println(line)
+        println("Filter_aug: $pattern_aug")
+        println("Barcode:    $line\n")
 
         for ii in 1:line_len
             pass = line[ii] == pattern_aug[ii] || line[ii] == "?" || pattern_aug[ii] == "?"
@@ -44,6 +66,7 @@ function block_test(line, n_unique_letters)
                     req_barcode_len = blocklen
                     break_out = true
                 end
+
                 continue
             else
                 blocklen += 1
@@ -52,23 +75,23 @@ function block_test(line, n_unique_letters)
         end
     end
 
+    println("Length: $req_barcode_len\n")
+
     return req_barcode_len
 end
 
 function find_instruction_length(barcodes)
     required_instructions = 0
     for line in barcodes
-        line_split = split(line, "")
-        letters_mask = line_split .!= "?"
-        n_unique_letters = unique(line_split[letters_mask]) |> length
-        n_total_letters = sum(letters_mask)
-        n_total = length(line)
+        has_wilds = findall('?', line) |> isempty
+        uniques = unique(line)
+        n_unique_letters = has_wilds ? length(uniques) - 1 : length(uniques)
 
-        println(line)
+        # println(line)
 
         # All either ? or only one defined letter
         if n_unique_letters == 0 || n_unique_letters == 1
-            println(required_instructions)
+            println("Length: ", 1)
             println()
             required_instructions += 1
             continue
@@ -76,10 +99,6 @@ function find_instruction_length(barcodes)
 
         # Try block at a time
         req_barcode_len = block_test(line_split, n_unique_letters)
-
-        println(req_barcode_len)
-        println()
-        sleep(0.2)
 
         required_instructions += req_barcode_len
     end
@@ -93,12 +112,19 @@ function silver()
     rawdata = read_txt(datapath)
     barcodes = parse_input(rawdata)
 
+    tic = time()
     required_instructions = find_instruction_length(barcodes)
+    tac = time()
 
-    println("Required instructions: $required_instructions")
+    println(
+        "Required instructions :
+    $required_instructions",
+        "\nRuntime: ",
+        tac - tic,
+    )
 end
 
 silver()
 
 # 7911, 8796 too high
-# 7302, 7593, 7790, 7829, 7835 incorrect
+# 7302, 7593, 7613, 7790, 7829, 7833, 7835, 7842 incorrect
